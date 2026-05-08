@@ -7,10 +7,10 @@ if (!process.env.GEMINI_API_KEY) {
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Flash for cheap calls (query planner)
-export const flashModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+export const flashModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
 // Flash for synthesis too — free tier is sufficient
-export const proModel = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+export const proModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
 /**
  * Simple wrapper — returns plain text response

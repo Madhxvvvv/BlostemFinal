@@ -1,7 +1,7 @@
 import { planQueries } from './queryPlanner.js';
 import { runResearch } from './researcher.js';
 import { scrapeResearch } from './scraper.js';
-import { synthesize } from './synthesizer.js';
+ // import { synthesize } from './synthesizer.js';
 import Battlecard from '../schema/Battlecard.model.js';
 
 /**

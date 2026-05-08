@@ -12,7 +12,7 @@ const client = new FirecrawlApp({ apiKey: process.env.FIRECRAWL_API_KEY });
  */
 export async function scrapeUrl(url) {
   try {
-    const res = await client.scrapeUrl(url, { formats: ['markdown'] });
+    const res = await client.scrapeURL(url, { formats: ['markdown'] });
     if (!res.success) return null;
     // Trim to 3000 chars to keep LLM context lean
     return res.markdown?.slice(0, 3000) ?? null;
