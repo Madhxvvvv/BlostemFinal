@@ -1,21 +1,16 @@
 import mongoose from 'mongoose';
 
-const citationSchema = new mongoose.Schema({
-  url: String,
-  snippet: String,
-}, { _id: false });
-
-const sectionSchema = new mongoose.Schema({
-  label: String,
-  content: String,
-  citations: [citationSchema],
-}, { _id: false });
-
 const battlecardDocSchema = new mongoose.Schema({
   competitor: { type: String, required: true, index: true },
-  generatedAt: { type: Date, default: Date.now },
   elapsedMs: { type: Number },
-  sections: { type: Map, of: sectionSchema },
+  overview: { type: mongoose.Schema.Types.Mixed },
+  core_product: { type: mongoose.Schema.Types.Mixed },
+  pricing: { type: mongoose.Schema.Types.Mixed },
+  recent_launches: { type: mongoose.Schema.Types.Mixed },
+  customer_sentiment: { type: mongoose.Schema.Types.Mixed },
+  our_vs_them: { type: mongoose.Schema.Types.Mixed },
+  objection_handlers: { type: mongoose.Schema.Types.Mixed },
+  citations: { type: mongoose.Schema.Types.Mixed },
 }, { timestamps: true });
 
 export default mongoose.model('Battlecard', battlecardDocSchema);

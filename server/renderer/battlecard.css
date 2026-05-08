@@ -1,0 +1,91 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-size: 12px;
+  color: #1a1a2e;
+  background: #fff;
+  line-height: 1.5;
+}
+
+.battlecard {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 16mm 14mm;
+}
+
+.bc-header {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 12px 16px;
+  border-radius: 6px 6px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.bc-header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.bc-header .meta { font-size: 10px; opacity: 0.6; }
+
+.bc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.bc-grid .full-width { grid-column: 1 / -1; }
+
+.bc-section {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.bc-section h2 {
+  background: #f1f5f9;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #475569;
+  border-bottom: 1px solid #e2e8f0;
+}
+.bc-section .content { padding: 8px 10px; }
+
+.bc-section p { margin-bottom: 4px; }
+.bc-section p:last-child { margin-bottom: 0; }
+
+/* KV rows */
+.kv { display: flex; gap: 6px; margin-bottom: 3px; }
+.kv .k { font-weight: 600; min-width: 80px; color: #334155; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th { background: #1a1a2e; color: #fff; padding: 5px 8px; text-align: left; }
+td { padding: 5px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tr:nth-child(even) td { background: #f8fafc; }
+
+/* Objections */
+.objection { margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+.objection:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.objection .q { font-weight: 700; color: #dc2626; margin-bottom: 3px; }
+.objection .a { color: #16a34a; }
+
+/* Sentiment */
+.sentiment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.praise { color: #16a34a; }
+.complaints { color: #dc2626; }
+.sentiment-grid ul { padding-left: 14px; }
+.sentiment-grid li { margin-bottom: 3px; }
+
+/* Sources */
+.sources { font-size: 10px; color: #64748b; }
+.sources a { color: #3b82f6; text-decoration: none; }
+.sources li { margin-bottom: 3px; }
+
+@media print {
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .battlecard { width: 100%; padding: 8mm; }
+  .bc-grid { gap: 6px; }
+}

@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import app from './app.js';
 import { connectMongo } from './lib/mongo.js';
- // import { closeBrowser } from './renderer/pdfRenderer.js';
+  import { closeBrowser } from './renderer/pdfRenderer.js';
 
 const PORT = process.env.PORT || 5000;
 

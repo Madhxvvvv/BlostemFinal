@@ -1,12 +1,12 @@
-import { flashModel, generate } from '../lib/gemini.js';
-import { BATTLECARD_SECTIONS } from '../schema/battlecardSchema.js';
+  /*import { flashModel, generate } from '../lib/gemini.js';
+import { BATTLECARD_SECTIONS } from '../schema/battlecardSchema.js'; */
 
 /**
  * Given a competitor name, returns an object:
  * { overview: "query string", positioning: "...", ... }
  * One targeted search query per battlecard section.
  */
-export async function planQueries(competitorName) {
+ /* export async function planQueries(competitorName) {
   const prompt = `
 You are a competitive intelligence analyst.
 Generate one focused web search query per section to research the fintech/BFSI company: "${competitorName}".
@@ -51,4 +51,19 @@ Example format:
       BATTLECARD_SECTIONS.map((s) => [s, `${competitorName} ${s}`])
     );
   }
+}  */
+
+
+
+  export function planQueries(competitor) {
+  return {
+    overview: `${competitor} company founding revenue headquarters market segment`,
+    positioning: `${competitor} product features ICP value proposition differentiators`,
+    pricing: `${competitor} pricing plans tiers cost freemium enterprise`,
+    recentLaunches: `${competitor} new features product launches partnerships funding 2024 2025`,
+    customer_sentiment: `${competitor} reviews G2 Capterra Reddit complaints praise`,
+    our_vs_them: `${competitor} vs competitors alternative comparison`,
+    objection_handlers: `${competitor} why not choose disadvantages problems`,
+    citations: `${competitor} official website news announcements`,
+  };
 }

@@ -1,21 +1,15 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import 'dotenv/config';
+import Groq from 'groq-sdk';
 
-if (!process.env.GEMINI_API_KEY) {
-  throw new Error('GEMINI_API_KEY missing from .env');
-}
+const client = new Groq({ apiKey: process.env.GROQ_API_KEY });
+ // export const flashModel = client;
+ export const flashModel = { model: 'llama-3.3-70b-versatile' };
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-// Flash for cheap calls (query planner)
-export const flashModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
-
-// Flash for synthesis too — free tier is sufficient
-export const proModel = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
-
-/**
- * Simple wrapper — returns plain text response
- */
-export async function generate(model, prompt) {
-  const result = await model.generateContent(prompt);
-  return result.response.text();
+export async function generate(prompt) {
+  const res = await client.chat.completions.create({
+    model: 'llama-3.3-70b-versatile',
+    messages: [{ role: 'user', content: prompt }],
+    max_tokens: 4000,
+  });
+  return res.choices[0].message.content;
 }
