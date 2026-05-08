@@ -14,7 +14,7 @@ async function start() {
     console.log(`[server] pdf     → GET  http://localhost:${PORT}/api/generate/pdf?competitor=Stripe`);
   });
 
-  // Graceful shutdown — close Chromium + Mongo on SIGTERM (Render sends this)
+ 
   const shutdown = async () => {
     console.log('[server] shutting down...');
     await closeBrowser();
