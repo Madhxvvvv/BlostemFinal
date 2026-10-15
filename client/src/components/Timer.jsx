@@ -1,18 +1,17 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 
-export default function Timer({ running }) {
+// When `running`, the timer ticks from the moment it mounts. When stopped it just
+// renders `elapsedMs`, so the final duration survives the switch to the result view.
+export default function Timer({ running, elapsedMs = 0, className = "timer" }) {
   const [ms, setMs] = useState(0);
-  const ref = useRef(null);
 
   useEffect(() => {
-    if (running) {
-      // setMs(0);
-      ref.current = setInterval(() => setMs((m) => m + 100), 100);
-    } else {
-      clearInterval(ref.current);
-    }
-    return () => clearInterval(ref.current);
+    if (!running) return;
+    const startedAt = Date.now();
+    const id = setInterval(() => setMs(Date.now() - startedAt), 100);
+    return () => clearInterval(id);
   }, [running]);
 
-  return <span className="timer">{(ms / 1000).toFixed(1)}s</span>;
+  const shown = running ? ms : elapsedMs;
+  return <span className={className}>{(shown / 1000).toFixed(1)}s</span>;
 }

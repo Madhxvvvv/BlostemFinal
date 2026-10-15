@@ -136,7 +136,8 @@ BlostemFinal/
 │           ├── Timer.jsx
 │           ├── StatusBar.jsx
 │           ├── BattlecardView.jsx
-│           └── DownloadButton.jsx
+│           ├── DownloadButton.jsx
+│           └── Icons.jsx
 └── render.yaml
 ```
 

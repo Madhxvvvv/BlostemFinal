@@ -4,13 +4,22 @@ import { scrapeResearch } from './scraper.js';
 import { synthesize } from './synthesizer.js';
 import Battlecard from '../schema/Battlecard.model.js';
 
-export async function runResearchPipeline(competitorName) {
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+const noop = () => {};
+
+export async function runResearchPipeline(competitorName, onProgress = noop) {
   const start = Date.now();
   console.log(`\n[orchestrator] starting research for: ${competitorName}`);
 
-  const queries       = await planQueries(competitorName);
+  onProgress('plan');
+  const queries = await planQueries(competitorName);
+
+  onProgress('research');
   const searchResults = await runResearch(queries);
-  const scrapedData   = await scrapeResearch(searchResults);
+
+  onProgress('scrape');
+  const scrapedData = await scrapeResearch(searchResults);
 
   const elapsedMs = Date.now() - start;
   console.log(`[orchestrator] research complete in ${elapsedMs}ms`);
@@ -18,52 +27,78 @@ export async function runResearchPipeline(competitorName) {
   return { competitor: competitorName, scrapedData, elapsedMs };
 }
 
-export async function runFullPipeline(competitorName) {
-  const start = Date.now();
-  const key   = competitorName.toLowerCase().trim();
+function fromCache(key, cached) {
+  return {
+    competitor:         key,
+    elapsedMs:          cached.elapsedMs,
+    cached:             true,
+    overview:           cached.overview,
+    core_product:       cached.core_product,
+    pricing:            cached.pricing,
+    recent_launches:    cached.recent_launches,
+    customer_sentiment: cached.customer_sentiment,
+    our_vs_them:        cached.our_vs_them,
+    objection_handlers: cached.objection_handlers,
+    citations:          cached.citations,
+  };
+}
 
-  // Cache check
+async function executePipeline(key, competitorName, onProgress) {
+  const start = Date.now();
+
+  onProgress('cache');
   const cached = await Battlecard.findOne({ competitor: key })
     .sort({ createdAt: -1 })
     .lean();
 
   if (cached) {
     const ageMs = Date.now() - new Date(cached.createdAt).getTime();
-    if (ageMs < 24 * 60 * 60 * 1000) {
+    if (ageMs < CACHE_TTL_MS) {
       console.log(`[orchestrator] cache hit for "${key}" (${Math.round(ageMs / 60000)}m old)`);
-      return {
-        competitor:         key,
-        elapsedMs:          cached.elapsedMs,
-        cached:             true,
-        overview:           cached.overview,
-        core_product:       cached.core_product,
-        pricing:            cached.pricing,
-        recent_launches:    cached.recent_launches,
-        customer_sentiment: cached.customer_sentiment,
-        our_vs_them:        cached.our_vs_them,
-        objection_handlers: cached.objection_handlers,
-        citations:          cached.citations,
-      };
+      return fromCache(key, cached);
     }
   }
 
-  // Research
-  const { scrapedData } = await runResearchPipeline(key);
+  const { scrapedData } = await runResearchPipeline(key, onProgress);
 
-  // Synthesize
+  onProgress('synthesize');
   console.log('[orchestrator] synthesizing battlecard...');
   const sections = await synthesize(competitorName, scrapedData);
-  console.log('[synthesizer output]', JSON.stringify(sections, null, 2).slice(0, 500));
 
   const elapsedMs = Date.now() - start;
   console.log(`[orchestrator] full pipeline done in ${elapsedMs}ms`);
 
-  // Persist
-  await Battlecard.create({
-    competitor: key,
-    elapsedMs,
-    ...sections,
-  });
+  onProgress('save');
+  await Battlecard.create({ competitor: key, elapsedMs, ...sections });
 
   return { competitor: key, elapsedMs, cached: false, ...sections };
+}
+
+// A single generation is expensive (Tavily + Firecrawl + Groq). The POST and SSE
+// routes both request the same competitor at almost the same moment, so identical
+// in-flight runs are shared instead of executed twice.
+const inFlight = new Map();
+
+export function runFullPipeline(competitorName, onProgress) {
+  const key = competitorName.toLowerCase().trim();
+  let entry = inFlight.get(key);
+
+  if (!entry) {
+    entry = { listeners: new Set(), lastStage: null };
+    entry.promise = executePipeline(key, competitorName, (stage) => {
+      entry.lastStage = stage;
+      entry.listeners.forEach((fn) => fn(stage));
+    });
+    entry.promise.catch(noop).finally(() => inFlight.delete(key));
+    inFlight.set(key, entry);
+  }
+
+  if (onProgress) {
+    // A subscriber joining mid-run still needs to see where the pipeline is.
+    if (entry.lastStage) onProgress(entry.lastStage);
+    entry.listeners.add(onProgress);
+    entry.promise.catch(noop).finally(() => entry.listeners.delete(onProgress));
+  }
+
+  return entry.promise;
 }

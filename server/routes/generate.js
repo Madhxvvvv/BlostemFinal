@@ -15,9 +15,11 @@ router.get('/stream', (req, res) => {
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders();
 
-  const send = (d) => res.write(`data: ${JSON.stringify(d)}\n\n`);
+  let open = true;
+  const send = (d) => { if (open) res.write(`data: ${JSON.stringify(d)}\n\n`); };
+  req.on('close', () => { open = false; });
 
-  runFullPipeline(competitor)
+  runFullPipeline(competitor, (stage) => send({ stage }))
     .then((doc) => { send({ stage: 'complete', data: doc }); res.end(); })
     .catch((err) => { send({ stage: 'error', msg: err.message }); res.end(); });
 });
